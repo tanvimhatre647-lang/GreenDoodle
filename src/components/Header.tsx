@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { cartCount } = useCart();
 
   const navItems = [
     { name: "Home", href: "#" },

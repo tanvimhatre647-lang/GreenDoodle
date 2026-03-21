@@ -115,16 +115,19 @@ const Header = () => {
                 </a>
               ))}
               <div className="flex items-center space-x-2 px-3 py-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-foreground hover:text-primary"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                </Button>
-                <Button variant="nature" size="sm">
-                  Shop Now
-                </Button>
+                <Link to="/cart">
+                  <Button variant="ghost" size="sm" className="text-foreground hover:text-primary relative">
+                    <ShoppingBag className="w-4 h-4" />
+                    {cartCount > 0 && (
+                      <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground text-xs rounded-full flex items-center justify-center">
+                        {cartCount}
+                      </span>
+                    )}
+                  </Button>
+                </Link>
+                <Link to="/shop">
+                  <Button variant="nature" size="sm">Shop Now</Button>
+                </Link>
               </div>
             </div>
           </div>

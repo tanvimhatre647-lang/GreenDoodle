@@ -1,32 +1,60 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Menu, X, ShoppingBag, Leaf, Search } from "lucide-react";
+import { Menu, X, ShoppingBag, Leaf, Search, User } from "lucide-react";
+import { authAPI } from "@/lib/api";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState<{name:string}|null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = localStorage.getItem("greendoodle_token");
+      if (token) {
+        try {
+          const response = await authAPI.getCurrentUser();
+          setUser(response.data.user);
+        } catch (error) {
+          // Token invalid, clear it
+          localStorage.removeItem("greendoodle_token");
+          localStorage.removeItem("greendoodle_user");
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+    };
+
+    fetchUser();
+  }, [location.pathname]);
 
   const navItems = [
-    { name: "Home", href: "#" },
-    { name: "Shop", href: "#shop" },
+    { name: "Home", href: "/" },
+    { name: "Products", href: "/products" },
     { name: "About", href: "#about" },
     { name: "Blog", href: "#blog" },
     { name: "Contact", href: "#contact" },
   ];
 
+  const isProductPage = location.pathname === "/products";
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <header className={`sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border ${isProductPage ? "h-28" : "h-20"}`}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className={`flex items-center justify-between ${isProductPage ? "h-24" : "h-20"}`}>
           {/* Logo */}
-          <div className="flex items-center space-x-2">
+          <Link to="/home" className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary-glow rounded-lg flex items-center justify-center">
               <Leaf className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-caveat font-semibold text-primary">
               GreenDoodle
             </span>
-          </div>
+          </Link>
 
           {/* Search Bar & Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
@@ -40,13 +68,13 @@ const Header = () => {
             </div>
             <nav className="flex items-center space-x-8">
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.name}
-                  href={item.href}
+                  to={item.href}
                   className="text-foreground hover:text-primary transition-colors duration-200 font-medium"
                 >
                   {item.name}
-                </a>
+                </Link>
               ))}
             </nav>
           </div>
@@ -57,10 +85,19 @@ const Header = () => {
               variant="ghost"
               size="sm"
               className="text-foreground hover:text-primary"
+              onClick={() => navigate("/cart")}
             >
               <ShoppingBag className="w-4 h-4" />
             </Button>
-            <Button variant="nature" size="sm">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-foreground hover:text-primary"
+              onClick={() => navigate(user ? "/profile" : "/auth")}
+            >
+              <User className="w-4 h-4" /> {user ? user.name : "Login"}
+            </Button>
+            <Button variant="nature" size="sm" onClick={() => navigate("/products") }>
               Shop Now
             </Button>
           </div>
@@ -93,24 +130,33 @@ const Header = () => {
                 />
               </div>
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.name}
-                  href={item.href}
+                  to={item.href}
                   className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {item.name}
-                </a>
+                </Link>
               ))}
               <div className="flex items-center space-x-2 px-3 py-2">
                 <Button
                   variant="ghost"
                   size="sm"
                   className="text-foreground hover:text-primary"
+                  onClick={() => {setIsMenuOpen(false); navigate("/cart");}}
                 >
                   <ShoppingBag className="w-4 h-4" />
                 </Button>
-                <Button variant="nature" size="sm">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-foreground hover:text-primary"
+                  onClick={() => {setIsMenuOpen(false); navigate(user ? "/profile" : "/auth");}}
+                >
+                  <User className="w-4 h-4" /> {user ? user.name : "Login"}
+                </Button>
+                <Button variant="nature" size="sm" onClick={() => {setIsMenuOpen(false); navigate("/products");}}>
                   Shop Now
                 </Button>
               </div>

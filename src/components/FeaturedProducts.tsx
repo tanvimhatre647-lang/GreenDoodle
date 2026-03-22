@@ -1,51 +1,57 @@
+import { useMemo, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, Leaf, ShoppingBag, ArrowRight } from "lucide-react";
-import decorItems from "@/assets/decor-items.jpg";
-import bundleSet from "@/assets/bundle-set.jpg";
+import { productsAPI, cartAPI } from "@/lib/api";
+
+type Product = {
+  _id: string;
+  name: string;
+  category: string;
+  price: string;
+  originalPrice?: string;
+  image: string;
+  rating: number;
+  reviews: number;
+  isEcoFriendly: boolean;
+  description: string;
+  badge?: string;
+};
 
 const FeaturedProducts = () => {
-  const products = [
-    {
-      id: 1,
-      name: "Eco Stationery Bundle",
-      category: "Stationery",
-      price: "$32.99",
-      originalPrice: "$45.00",
-      image: bundleSet,
-      rating: 4.9,
-      reviews: 124,
-      isEcoFriendly: true,
-      description: "Complete set of recycled paper notebooks, bamboo pens, and eco-friendly accessories.",
-      badge: "Best Seller"
-    },
-    {
-      id: 2,
-      name: "Sustainable Desk Decor",
-      category: "Decor",
-      price: "$28.50",
-      image: decorItems,
-      rating: 4.8,
-      reviews: 89,
-      isEcoFriendly: true,
-      description: "Beautiful bamboo organizers and natural planters to brighten your workspace.",
-      badge: "New"
-    },
-    {
-      id: 3,
-      name: "Recycled Paper Collection",
-      category: "Stationery",
-      price: "$19.99",
-      image: bundleSet,
-      rating: 4.7,
-      reviews: 156,
-      isEcoFriendly: true,
-      description: "Premium recycled paper notebooks with artistic hand-drawn covers.",
-      badge: "Eco Choice"
-    }
-  ];
+  const navigate = useNavigate();
+  const [products, setProducts] = useState<Product[]>([]);
 
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await productsAPI.getAll();
+        setProducts(response.data.products);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const featured = useMemo(() => products.slice(0, 3), [products]);
+
+  const addToCart = async (product: Product) => {
+    try {
+      await cartAPI.addToCart(product._id);
+      alert(`${product.name} added to cart`);
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        alert("Please login first");
+        navigate("/auth");
+      } else {
+        alert(error.response?.data?.message || "Error adding to cart");
+      }
+    }
+  };
   return (
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -67,8 +73,8 @@ const FeaturedProducts = () => {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map((product) => (
-            <Card key={product.id} className="group hover:shadow-nature transition-all duration-300 border-border/50">
+          {featured.map((product) => (
+            <Card key={product._id} className="group hover:shadow-nature transition-all duration-300 border-border/50">
               <div className="relative overflow-hidden rounded-t-lg">
                 <img
                   src={product.image}
@@ -130,6 +136,7 @@ const FeaturedProducts = () => {
                   <Button 
                     variant="nature" 
                     className="w-full group"
+                    onClick={() => addToCart(product)}
                   >
                     <ShoppingBag className="w-4 h-4 mr-2" />
                     Add to Cart
@@ -141,7 +148,7 @@ const FeaturedProducts = () => {
         </div>
 
         <div className="text-center mt-12">
-          <Button variant="outline" size="lg">
+          <Button variant="outline" size="lg" onClick={() => navigate("/products") }>
             View All Products
             <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
